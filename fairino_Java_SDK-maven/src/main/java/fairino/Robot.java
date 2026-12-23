@@ -23058,12 +23058,12 @@ public int SendUDPFrame(String frame) {
     /**
      * @brief 配置机器人状态反馈，将state列表和period暂时存储起来
      * @param state 机器人状态枚举列表，如 RobotState.ProgramState, RobotState.RobotState 等
-     * @param period 状态反馈周期，范围8-1000
+     * @param period 状态反馈周期，范围4-1000
      * @return 错误码，正常-0，参数异常-4，状态字段不存在-18，字节总数超过4K-20
      */
     public int SetRobotRealtimeStateConfig(List<RobotState> state, int period)
     {
-        if (period < 8 || period > 1000)
+        if (period < 4 || period > 1000)
         {
             return 4; // 参数异常
         }
@@ -23156,12 +23156,12 @@ public int SendUDPFrame(String frame) {
 
     /**
      * @brief 设置状态反馈周期
-     * @param period 状态反馈周期，范围8-1000
+     * @param period 状态反馈周期，范围4-1000
      * @return 错误码，正常-0，参数异常-4
      */
     public int SetRobotRealtimeStatePeriod(int period)
     {
-        if (period < 8 || period > 1000)
+        if (period < 4 || period > 1000)
         {
             return 4; // 参数异常
         }

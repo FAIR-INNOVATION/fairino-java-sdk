@@ -1,5 +1,13 @@
 package fairino;
 
+import java.lang.reflect.Array;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * 机器人状态数据包 - 重构版本
  * 整合RobotStateData和原ROBOT_STATE_PKG，保持向后兼容
@@ -652,6 +660,78 @@ public class ROBOT_STATE_PKG {
             if (extAxisStatus[i] == null) {
                 extAxisStatus[i] = new EXT_AXIS_STATUS();
             }
+        }
+    }
+
+    // ========== 深拷贝快照支持 ==========
+
+    private static final Map<Class<?>, Field[]> COPY_FIELD_CACHE = new ConcurrentHashMap<>();
+
+    private static Field[] getCopyFields(Class<?> clazz) {
+        Field[] cached = COPY_FIELD_CACHE.get(clazz);
+        if (cached != null) {
+            return cached;
+        }
+        List<Field> fields = new ArrayList<>();
+        for (Field f : clazz.getDeclaredFields()) {
+            if (Modifier.isStatic(f.getModifiers())) {
+                continue;
+            }
+            f.setAccessible(true);
+            fields.add(f);
+        }
+        Field[] result = fields.toArray(new Field[0]);
+        COPY_FIELD_CACHE.put(clazz, result);
+        return result;
+    }
+
+    private static Object deepCopyValue(Object value) {
+        if (value == null) {
+            return null;
+        }
+        Class<?> clazz = value.getClass();
+        if (clazz == String.class || value instanceof Number
+                || value instanceof Boolean || value instanceof Character) {
+            return value;
+        }
+        if (clazz.isArray()) {
+            int length = Array.getLength(value);
+            Class<?> componentType = clazz.getComponentType();
+            Object copy = Array.newInstance(componentType, length);
+            if (componentType.isPrimitive()) {
+                System.arraycopy(value, 0, copy, 0, length);
+            } else {
+                for (int i = 0; i < length; i++) {
+                    Array.set(copy, i, deepCopyValue(Array.get(value, i)));
+                }
+            }
+            return copy;
+        }
+        try {
+            Object copy = clazz.getDeclaredConstructor().newInstance();
+            for (Field f : getCopyFields(clazz)) {
+                f.set(copy, deepCopyValue(f.get(value)));
+            }
+            return copy;
+        } catch (Exception e) {
+            throw new RuntimeException("deep copy failed for " + clazz.getName(), e);
+        }
+    }
+
+    /**
+     * 返回当前状态数据的独立深拷贝快照。
+     * 解析线程继续更新原始状态包时，调用方看到的是某一完整帧的数据，
+     * 不会出现半新半旧的状态。
+     */
+    public ROBOT_STATE_PKG copy() {
+        try {
+            ROBOT_STATE_PKG snapshot = new ROBOT_STATE_PKG();
+            for (Field f : getCopyFields(ROBOT_STATE_PKG.class)) {
+                f.set(snapshot, deepCopyValue(f.get(this)));
+            }
+            return snapshot;
+        } catch (Exception e) {
+            throw new RuntimeException("ROBOT_STATE_PKG copy failed", e);
         }
     }
 }

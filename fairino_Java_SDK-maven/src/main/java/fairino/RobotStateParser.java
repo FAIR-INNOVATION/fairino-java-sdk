@@ -363,43 +363,47 @@ public class RobotStateParser {
             return -1;
         }
 
-        ByteBuffer buffer = ByteBuffer.wrap(data);
-        buffer.order(ByteOrder.LITTLE_ENDIAN);
+        // 与 FRCNDEClient.GetStatePkg() 共用同一把锁（锁定 statePkg 对象）：
+        // 必须在整帧所有字段都解析完成后才释放，避免读取方看到半更新的状态。
+        synchronized (statePkg) {
+            ByteBuffer buffer = ByteBuffer.wrap(data);
+            buffer.order(ByteOrder.LITTLE_ENDIAN);
 
-        int offset = 0;
-        int totalExpectedSize = 0;
-        for (RobotState state : configList) {
-            StateMapping mapping = stateMappingMap.get(state);
-            if (mapping != null) {
-                totalExpectedSize += mapping.size;
+            int offset = 0;
+            int totalExpectedSize = 0;
+            for (RobotState state : configList) {
+                StateMapping mapping = stateMappingMap.get(state);
+                if (mapping != null) {
+                    totalExpectedSize += mapping.size;
+                }
             }
+            //System.out.println("[DEBUG] Configured states count: " + configList.size() + ", expected total size: " + totalExpectedSize + ", actual data length: " + data.length);
+
+            for (RobotState state : configList) {
+                StateMapping mapping = stateMappingMap.get(state);
+                if (mapping == null) continue;
+
+                int size = mapping.size;
+                if (offset + size > data.length) {
+                    System.err.println("Parse error: insufficient data for state " + state.name() + " at offset " + offset + ", need " + size + " bytes, but only " + (data.length - offset) + " remaining");
+                    return -2;
+                }
+
+                buffer.position(offset);
+
+                try {
+                    parseStateValue(statePkg, state, mapping, buffer);
+                } catch (Exception e) {
+                    System.err.println("Parse error for state " + state.name() + ": " + e.getMessage());
+                    e.printStackTrace();
+                    return -3;
+                }
+
+                offset += size;
+            }
+
+            return 0;
         }
-        //System.out.println("[DEBUG] Configured states count: " + configList.size() + ", expected total size: " + totalExpectedSize + ", actual data length: " + data.length);
-
-        for (RobotState state : configList) {
-            StateMapping mapping = stateMappingMap.get(state);
-            if (mapping == null) continue;
-
-            int size = mapping.size;
-            if (offset + size > data.length) {
-                System.err.println("Parse error: insufficient data for state " + state.name() + " at offset " + offset + ", need " + size + " bytes, but only " + (data.length - offset) + " remaining");
-                return -2;
-            }
-
-            buffer.position(offset);
-
-            try {
-                parseStateValue(statePkg, state, mapping, buffer);
-            } catch (Exception e) {
-                System.err.println("Parse error for state " + state.name() + ": " + e.getMessage());
-                e.printStackTrace();
-                return -3;
-            }
-
-            offset += size;
-        }
-
-        return 0;
     }
 
     /**

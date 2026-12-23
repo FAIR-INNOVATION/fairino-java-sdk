@@ -18794,17 +18794,18 @@ public class Robot
                     return RobotError.ERR_FILE_NAME;
                 }
                 String filename = filePath.substring(pos + 1);
-
                 Object[] params = new Object[]{filename};
                 Object[] result = (Object[])client.execute("CtrlOpenLuaUpLoadCheck", params);
                 errcode=(int)result[0];
 
-                if (errcode==0)
+                if (errcode!=0)
                 {
                     String res_str = (String)result[1];
                     log.LogInfo("lua format, error code is:"+errcode+" ,"+ res_str);
+                    System.out.printf("lua format, error code is:%d, %s\n", errcode, res_str);
                 }
             }
+            System.out.println("return errcode:"+errcode);
 
             return errcode;
         } catch (Throwable e) {
@@ -18812,6 +18813,7 @@ public class Robot
                 log.LogError(Thread.currentThread().getStackTrace()[1].getMethodName(), Thread.currentThread().getStackTrace()[1].getLineNumber(),
                         "RPC exception " + e.getMessage());
             }
+            System.out.println("return errcode:"+RobotError.ERR_RPC_ERROR);
             return RobotError.ERR_RPC_ERROR;
         }
     }
@@ -26617,5 +26619,651 @@ public int SendUDPFrame(String frame) {
             return RobotError.ERR_RPC_ERROR;
         }
     }
+
+        // ==================== 4.0.3 打磨参数接口 ====================
+
+        /**
+         * @brief 设置打磨工具使能状态
+         * @param state 0-不使能；1-使能
+         * @return 错误码
+         */
+        public int PolishingDeviceEnable(int state)
+        {
+            if (IsSockComError())
+            {
+                return sockErr;
+            }
+            try
+            {
+                Object[] params = new Object[] {state};
+                int rtn = (int) client.execute("PolishingDeviceEnable", params);
+                if (log != null)
+                {
+                    log.LogInfo("PolishingDeviceEnable(" + state + ") : " + rtn);
+                }
+                return rtn;
+            }
+            catch (Throwable e)
+            {
+                if (IsSockComError())
+                {
+                    if (log != null)
+                    {
+                        log.LogError(Thread.currentThread().getStackTrace()[1].getMethodName(), Thread.currentThread().getStackTrace()[1].getLineNumber(), "RPC exception");
+                    }
+                    return sockErr;
+                }
+                return RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 清除打磨工具错误
+         * @return 错误码
+         */
+        public int PolishingClearError()
+        {
+            if (IsSockComError())
+            {
+                return sockErr;
+            }
+            try
+            {
+                Object[] params = new Object[] {};
+                int rtn = (int) client.execute("PolishingClearError", params);
+                if (log != null)
+                {
+                    log.LogInfo("PolishingClearError() : " + rtn);
+                }
+                return rtn;
+            }
+            catch (Throwable e)
+            {
+                if (IsSockComError())
+                {
+                    if (log != null)
+                    {
+                        log.LogError(Thread.currentThread().getStackTrace()[1].getMethodName(), Thread.currentThread().getStackTrace()[1].getLineNumber(), "RPC exception");
+                    }
+                    return sockErr;
+                }
+                return RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 打磨工具力矩传感器清零
+         * @return 错误码
+         */
+        public int PolishingTorqueSensorReset()
+        {
+            if (IsSockComError())
+            {
+                return sockErr;
+            }
+            try
+            {
+                Object[] params = new Object[] {};
+                int rtn = (int) client.execute("PolishingTorqueSensorReset", params);
+                if (log != null)
+                {
+                    log.LogInfo("PolishingTorqueSensorReset() : " + rtn);
+                }
+                return rtn;
+            }
+            catch (Throwable e)
+            {
+                if (IsSockComError())
+                {
+                    if (log != null)
+                    {
+                        log.LogError(Thread.currentThread().getStackTrace()[1].getMethodName(), Thread.currentThread().getStackTrace()[1].getLineNumber(), "RPC exception");
+                    }
+                    return sockErr;
+                }
+                return RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 设置目标速度
+         * @param vel 目标速度值（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int PolishingSetTargetVelocity(int vel)
+        {
+            if (IsSockComError())
+            {
+                return sockErr;
+            }
+            try
+            {
+                Object[] params = new Object[] {vel};
+                int rtn = (int) client.execute("PolishingSetTargetVelocity", params);
+                if (log != null)
+                {
+                    log.LogInfo("PolishingSetTargetVelocity(" + vel + ") : " + rtn);
+                }
+                return rtn;
+            }
+            catch (Throwable e)
+            {
+                if (IsSockComError())
+                {
+                    if (log != null)
+                    {
+                        log.LogError(Thread.currentThread().getStackTrace()[1].getMethodName(), Thread.currentThread().getStackTrace()[1].getLineNumber(), "RPC exception");
+                    }
+                    return sockErr;
+                }
+                return RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 设置目标打磨接触力
+         * @param vel 目标打磨接触力（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int PolishingSetTargetTorque(int vel)
+        {
+            if (IsSockComError())
+            {
+                return sockErr;
+            }
+            try
+            {
+                Object[] params = new Object[] {vel};
+                int rtn = (int) client.execute("PolishingSetTargetTorque", params);
+                if (log != null)
+                {
+                    log.LogInfo("PolishingSetTargetTorque(" + vel + ") : " + rtn);
+                }
+                return rtn;
+            }
+            catch (Throwable e)
+            {
+                if (IsSockComError())
+                {
+                    if (log != null)
+                    {
+                        log.LogError(Thread.currentThread().getStackTrace()[1].getMethodName(), Thread.currentThread().getStackTrace()[1].getLineNumber(), "RPC exception");
+                    }
+                    return sockErr;
+                }
+                return RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 设置目标伸出距离
+         * @param pos 目标位置（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int PolishingSetTargetPosition(int pos)
+        {
+            if (IsSockComError())
+            {
+                return sockErr;
+            }
+            try
+            {
+                Object[] params = new Object[] {pos};
+                int rtn = (int) client.execute("PolishingSetTargetPosition", params);
+                if (log != null)
+                {
+                    log.LogInfo("PolishingSetTargetPosition(" + pos + ") : " + rtn);
+                }
+                return rtn;
+            }
+            catch (Throwable e)
+            {
+                if (IsSockComError())
+                {
+                    if (log != null)
+                    {
+                        log.LogError(Thread.currentThread().getStackTrace()[1].getMethodName(), Thread.currentThread().getStackTrace()[1].getLineNumber(), "RPC exception");
+                    }
+                    return sockErr;
+                }
+                return RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 设置控制模式
+         * @param mode 控制模式（透传，数值含义由打磨头决定）
+         * @return 错误码
+         */
+        public int PolishingSetOperationMode(int mode)
+        {
+            if (IsSockComError())
+            {
+                return sockErr;
+            }
+            try
+            {
+                Object[] params = new Object[] {mode};
+                int rtn = (int) client.execute("PolishingSetOperationMode", params);
+                if (log != null)
+                {
+                    log.LogInfo("PolishingSetOperationMode(" + mode + ") : " + rtn);
+                }
+                return rtn;
+            }
+            catch (Throwable e)
+            {
+                if (IsSockComError())
+                {
+                    if (log != null)
+                    {
+                        log.LogError(Thread.currentThread().getStackTrace()[1].getMethodName(), Thread.currentThread().getStackTrace()[1].getLineNumber(), "RPC exception");
+                    }
+                    return sockErr;
+                }
+                return RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 打磨头设置目标接触力
+         * @param value 目标接触力（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int PolishingSetTargetTouchForce(int value)
+        {
+            if (IsSockComError())
+            {
+                return sockErr;
+            }
+            try
+            {
+                Object[] params = new Object[] {value};
+                int rtn = (int) client.execute("PolishingSetTargetTouchForce", params);
+                if (log != null)
+                {
+                    log.LogInfo("PolishingSetTargetTouchForce(" + value + ") : " + rtn);
+                }
+                return rtn;
+            }
+            catch (Throwable e)
+            {
+                if (IsSockComError())
+                {
+                    if (log != null)
+                    {
+                        log.LogError(Thread.currentThread().getStackTrace()[1].getMethodName(), Thread.currentThread().getStackTrace()[1].getLineNumber(), "RPC exception");
+                    }
+                    return sockErr;
+                }
+                return RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 打磨头设置接触力至设定力过渡时间
+         * @param value 时间（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int PolishingSetTargetTouchTime(int value)
+        {
+            if (IsSockComError())
+            {
+                return sockErr;
+            }
+            try
+            {
+                Object[] params = new Object[] {value};
+                int rtn = (int) client.execute("PolishingSetTargetTouchTime", params);
+                if (log != null)
+                {
+                    log.LogInfo("PolishingSetTargetTouchTime(" + value + ") : " + rtn);
+                }
+                return rtn;
+            }
+            catch (Throwable e)
+            {
+                if (IsSockComError())
+                {
+                    if (log != null)
+                    {
+                        log.LogError(Thread.currentThread().getStackTrace()[1].getMethodName(), Thread.currentThread().getStackTrace()[1].getLineNumber(), "RPC exception");
+                    }
+                    return sockErr;
+                }
+                return RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 打磨头设置工件质量
+         * @param value 工件质量（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int PolishingSetWorkPieceWeight(int value)
+        {
+            if (IsSockComError())
+            {
+                return sockErr;
+            }
+            try
+            {
+                Object[] params = new Object[] {value};
+                int rtn = (int) client.execute("PolishingSetWorkPieceWeight", params);
+                if (log != null)
+                {
+                    log.LogInfo("PolishingSetWorkPieceWeight(" + value + ") : " + rtn);
+                }
+                return rtn;
+            }
+            catch (Throwable e)
+            {
+                if (IsSockComError())
+                {
+                    if (log != null)
+                    {
+                        log.LogError(Thread.currentThread().getStackTrace()[1].getMethodName(), Thread.currentThread().getStackTrace()[1].getLineNumber(), "RPC exception");
+                    }
+                    return sockErr;
+                }
+                return RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 设置当前打磨头类型
+         * @param polishType 打磨头类型 101-赛威德；102-大儒DFC；103-舒能EFC；104-法奥EFC-200
+         * @return 错误码
+         */
+        public int SetPolishType(int polishType)
+        {
+            if (IsSockComError())
+            {
+                return sockErr;
+            }
+            try
+            {
+                Object[] params = new Object[] {polishType};
+                int rtn = (int) client.execute("SetPolishType", params);
+                if (log != null)
+                {
+                    log.LogInfo("SetPolishType(" + polishType + ") : " + rtn);
+                }
+                return rtn;
+            }
+            catch (Throwable e)
+            {
+                if (IsSockComError())
+                {
+                    if (log != null)
+                    {
+                        log.LogError(Thread.currentThread().getStackTrace()[1].getMethodName(), Thread.currentThread().getStackTrace()[1].getLineNumber(), "RPC exception");
+                    }
+                    return sockErr;
+                }
+                return RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 打磨头设置位置限制
+         * @param minPos 最小位置限制（透传，单位由打磨头决定）
+         * @param maxPos 最大位置限制（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int SetPolishPosLimit(int minPos, int maxPos)
+        {
+            if (IsSockComError())
+            {
+                return sockErr;
+            }
+            try
+            {
+                Object[] params = new Object[] {minPos, maxPos};
+                int rtn = (int) client.execute("SetPolishPosLimit", params);
+                if (log != null)
+                {
+                    log.LogInfo("SetPolishPosLimit(" + minPos + "," + maxPos + ") : " + rtn);
+                }
+                return rtn;
+            }
+            catch (Throwable e)
+            {
+                if (IsSockComError())
+                {
+                    if (log != null)
+                    {
+                        log.LogError(Thread.currentThread().getStackTrace()[1].getMethodName(), Thread.currentThread().getStackTrace()[1].getLineNumber(), "RPC exception");
+                    }
+                    return sockErr;
+                }
+                return RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 打磨头设置速度限制
+         * @param velLmt 速度限制（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int SetPolishVelLimit(int velLmt)
+        {
+            if (IsSockComError())
+            {
+                return sockErr;
+            }
+            try
+            {
+                Object[] params = new Object[] {velLmt};
+                int rtn = (int) client.execute("SetPolishVelLimit", params);
+                if (log != null)
+                {
+                    log.LogInfo("SetPolishVelLimit(" + velLmt + ") : " + rtn);
+                }
+                return rtn;
+            }
+            catch (Throwable e)
+            {
+                if (IsSockComError())
+                {
+                    if (log != null)
+                    {
+                        log.LogError(Thread.currentThread().getStackTrace()[1].getMethodName(), Thread.currentThread().getStackTrace()[1].getLineNumber(), "RPC exception");
+                    }
+                    return sockErr;
+                }
+                return RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 获取打磨头实时状态反馈
+         * @param polishType 当前生效类型 101-赛威德 102-大儒DFC 103-舒能EFC 104-法奥EFC-200（数组第 0 位输出）
+         * @param errorCode 打磨头错误码 0-无错误 其他-打磨头错误码（数组第 0 位输出）
+         * @param actualTorque 当前反馈的打磨力矩（int16，单位由打磨头决定）（数组第 0 位输出）
+         * @param actualPos 当前反馈的打磨位置（double，单位由打磨头决定）（数组第 0 位输出）
+         * @return 错误码
+         */
+        public int GetPolishingState(int[] polishType, int[] errorCode, int[] actualTorque, double[] actualPos)
+        {
+            if (IsSockComError())
+            {
+                return sockErr;
+            }
+            try
+            {
+                Object[] params = new Object[] {};
+                Object[] result = (Object[]) client.execute("GetPolishingState", params);
+                int errcode = (int) result[0];
+                if (errcode == 0)
+                {
+                    polishType[0] = (int) result[1];
+                    errorCode[0] = (int) result[2];
+                    actualTorque[0] = (int) result[3];
+                    actualPos[0] = ((Number) result[4]).doubleValue();
+                }
+                if (log != null)
+                {
+                    log.LogInfo("GetPolishingState(" + polishType[0] + "," + errorCode[0] + "," + actualTorque[0] + "," + actualPos[0] + ") : " + errcode);
+                }
+                return errcode;
+            }
+            catch (Throwable e)
+            {
+                if (IsSockComError())
+                {
+                    if (log != null)
+                    {
+                        log.LogError(Thread.currentThread().getStackTrace()[1].getMethodName(), Thread.currentThread().getStackTrace()[1].getLineNumber(), "RPC exception");
+                    }
+                    return sockErr;
+                }
+                return RobotError.ERR_RPC_ERROR;
+            }
+        }
+        // ==================== 4.0.3 打磨接口测试 ====================
+
+        /**
+         * 连续打印 10 次打磨状态（每次间隔 100ms）
+         */
+        private void PrintPolishingState10(String tag)
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                int[] polishType = {0};
+                int[] errorCode = {0};
+                int[] actualTorque = {0};
+                double[] actualPos = {0};
+                int rtn = GetPolishingState(polishType, errorCode, actualTorque, actualPos);
+                System.out.println("[" + tag + "] GetPolishingState[" + (i + 1) + "] rtn=" + rtn
+                        + " type=" + polishType[0] + " err=" + errorCode[0]
+                        + " torque=" + actualTorque[0] + " pos=" + actualPos[0]);
+                Sleep(100);
+            }
+        }
+
+        /**
+         * 赛威德(101)打磨测试：开放协议 CtrlDev_SWDPOLISH.lua
+         * 覆盖除 SetPolishPosLimit、SetPolishVelLimit 外的全部打磨接口；值递增循环 5 次，每次间隔 1s，并打印 10 次状态
+         */
+        public void TestSWDPolishing()
+        {
+            System.out.println("========== SWD(101) Polishing Test ==========");
+            System.out.println("SetPolishType(101) rtn=" + SetPolishType(101));
+            int uploadRtn_SWD = OpenLuaUpload("D://zUP/openlua/CtrlDev_SWDPOLISH.lua");
+            System.out.println("OpenLuaUpload(CtrlDev_SWDPOLISH.lua) rtn=" + uploadRtn_SWD);
+            int nameRtn_SWD = SetCtrlOpenLUAName(1, "CtrlDev_SWDPOLISH.lua");
+            System.out.println("SetCtrlOpenLUAName(1,CtrlDev_SWDPOLISH.lua) rtn=" + nameRtn_SWD);
+            int unloadRtn_SWD = UnloadCtrlOpenLUA(1);
+            System.out.println("UnloadCtrlOpenLUA(1) rtn=" + unloadRtn_SWD);
+            int loadRtn_SWD = LoadCtrlOpenLUA(1);
+            System.out.println("LoadCtrlOpenLUA(1) rtn=" + loadRtn_SWD);
+
+            System.out.println("PolishingDeviceEnable(1) rtn=" + PolishingDeviceEnable(1));
+            System.out.println("PolishingClearError rtn=" + PolishingClearError());
+            System.out.println("PolishingTorqueSensorReset rtn=" + PolishingTorqueSensorReset());
+
+            for (int i = 0; i < 5; i++)
+            {
+                int vel = 20 + i * 10;
+                int torque = 5 + i * 5;
+                int pos = 10 + i * 10;
+                int mode = i % 3;
+                int touchForce = 5 + i * 5;
+                int touchTime = 100 + i * 100;
+                int weight = 1000 + i * 1000;
+
+                System.out.println("---- SWD cycle " + (i + 1) + "/5 ----");
+                System.out.println("PolishingSetTargetVelocity(" + vel + ") rtn=" + PolishingSetTargetVelocity(vel));
+                System.out.println("PolishingSetTargetTorque(" + torque + ") rtn=" + PolishingSetTargetTorque(torque));
+                System.out.println("PolishingSetTargetPosition(" + pos + ") rtn=" + PolishingSetTargetPosition(pos));
+                System.out.println("PolishingSetOperationMode(" + mode + ") rtn=" + PolishingSetOperationMode(mode));
+                System.out.println("PolishingSetTargetTouchForce(" + touchForce + ") rtn=" + PolishingSetTargetTouchForce(touchForce));
+                System.out.println("PolishingSetTargetTouchTime(" + touchTime + ") rtn=" + PolishingSetTargetTouchTime(touchTime));
+                System.out.println("PolishingSetWorkPieceWeight(" + weight + ") rtn=" + PolishingSetWorkPieceWeight(weight));
+                Sleep(1000);
+                PrintPolishingState10("SWD");
+            }
+
+            System.out.println("PolishingDeviceEnable(0) rtn=" + PolishingDeviceEnable(0));
+        }
+
+        /**
+         * 舒能(103)打磨测试：开放协议 CtrlDev_SHUNERPOLISH.lua
+         * 覆盖 SetPolishPosLimit、PolishingSetTargetTorque、PolishingSetWorkPieceWeight、GetPolishingState
+         */
+        public void TestSHUNERPolishing()
+        {
+            System.out.println("========== SHUNER(103) Polishing Test ==========");
+            System.out.println("SetPolishType(103) rtn=" + SetPolishType(103));
+            int uploadRtn_SHUNER = OpenLuaUpload("D://zUP/openlua/CtrlDev_SHUNERPOLISH.lua");
+            System.out.println("OpenLuaUpload(CtrlDev_SHUNERPOLISH.lua) rtn=" + uploadRtn_SHUNER);
+            int nameRtn_SHUNER = SetCtrlOpenLUAName(1, "CtrlDev_SHUNERPOLISH.lua");
+            System.out.println("SetCtrlOpenLUAName(1,CtrlDev_SHUNERPOLISH.lua) rtn=" + nameRtn_SHUNER);
+            int unloadRtn_SHUNER = UnloadCtrlOpenLUA(1);
+            System.out.println("UnloadCtrlOpenLUA(1) rtn=" + unloadRtn_SHUNER);
+            int loadRtn_SHUNER = LoadCtrlOpenLUA(1);
+            System.out.println("LoadCtrlOpenLUA(1) rtn=" + loadRtn_SHUNER);
+
+            for (int i = 0; i < 5; i++)
+            {
+                int minPos = -50 - i * 10;
+                int maxPos = 50 + i * 10;
+                int torque = 5 + i * 5;
+                int weight = 1000 + i * 1000;
+
+                System.out.println("---- SHUNER cycle " + (i + 1) + "/5 ----");
+                System.out.println("SetPolishPosLimit(" + minPos + "," + maxPos + ") rtn=" + SetPolishPosLimit(minPos, maxPos));
+                System.out.println("PolishingSetTargetTorque(" + torque + ") rtn=" + PolishingSetTargetTorque(torque));
+                System.out.println("PolishingSetWorkPieceWeight(" + weight + ") rtn=" + PolishingSetWorkPieceWeight(weight));
+                Sleep(1000);
+                PrintPolishingState10("SHUNER");
+            }
+        }
+
+        /**
+         * 法奥(104)打磨测试：开放协议 CtrlDev_FAIRINOPOLISH.lua
+         * 覆盖 PolishingDeviceEnable、PolishingClearError、PolishingSetOperationMode(0/1/2)、
+         * SetPolishVelLimit、SetPolishPosLimit、PolishingSetTargetTorque、PolishingSetWorkPieceWeight、GetPolishingState
+         */
+        public void TestFAIRINOPolishing()
+        {
+            System.out.println("========== FAIRINO(104) Polishing Test ==========");
+            System.out.println("SetPolishType(104) rtn=" + SetPolishType(104));
+            int uploadRtn_FAIRINO = OpenLuaUpload("D://zUP/openlua/CtrlDev_FAIRINOPOLISH.lua");
+            System.out.println("OpenLuaUpload(CtrlDev_FAIRINOPOLISH.lua) rtn=" + uploadRtn_FAIRINO);
+            int nameRtn_FAIRINO = SetCtrlOpenLUAName(1, "CtrlDev_FAIRINOPOLISH.lua");
+            System.out.println("SetCtrlOpenLUAName(1,CtrlDev_FAIRINOPOLISH.lua) rtn=" + nameRtn_FAIRINO);
+            int unloadRtn_FAIRINO = UnloadCtrlOpenLUA(1);
+            System.out.println("UnloadCtrlOpenLUA(1) rtn=" + unloadRtn_FAIRINO);
+            int loadRtn_FAIRINO = LoadCtrlOpenLUA(1);
+            System.out.println("LoadCtrlOpenLUA(1) rtn=" + loadRtn_FAIRINO);
+
+            System.out.println("PolishingDeviceEnable(1) rtn=" + PolishingDeviceEnable(1));
+            System.out.println("PolishingClearError rtn=" + PolishingClearError());
+
+            for (int i = 0; i < 5; i++)
+            {
+                int mode = i % 3;
+                int velLmt = 50 + i * 10;
+                int minPos = -40 - i * 10;
+                int maxPos = 40 + i * 10;
+                int torque = 5 + i * 5;
+                int weight = 1000 + i * 1000;
+
+                System.out.println("---- FAIRINO cycle " + (i + 1) + "/5 ----");
+                System.out.println("PolishingSetOperationMode(" + mode + ") rtn=" + PolishingSetOperationMode(mode));
+                System.out.println("SetPolishVelLimit(" + velLmt + ") rtn=" + SetPolishVelLimit(velLmt));
+                System.out.println("SetPolishPosLimit(" + minPos + "," + maxPos + ") rtn=" + SetPolishPosLimit(minPos, maxPos));
+                System.out.println("PolishingSetTargetTorque(" + torque + ") rtn=" + PolishingSetTargetTorque(torque));
+                System.out.println("PolishingSetWorkPieceWeight(" + weight + ") rtn=" + PolishingSetWorkPieceWeight(weight));
+                Sleep(1000);
+                PrintPolishingState10("FAIRINO");
+            }
+
+            System.out.println("PolishingDeviceEnable(0) rtn=" + PolishingDeviceEnable(0));
+        }
+
+
 
 }

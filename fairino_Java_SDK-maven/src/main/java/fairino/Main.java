@@ -27,15 +27,22 @@ public class Main {
 
 //        robot.AddRobotRealtimeState(RobotState.WeldVoltage);
 //        robot.AddRobotRealtimeState(RobotState.WeldCurrent);
-        int rtn = robot.RPC("192.168.58.2");
-        if (rtn == 0) {
-            System.out.println("rpc连接 success");
-        } else {
-            System.out.println("rpc连接 fail, rtn is: " + rtn);
-            return;
-        }
-        robot.Sleep(1000);
-        TestAxleSucker(robot);
+        // int rtn = robot.RPC("192.168.58.2");
+        // if (rtn == 0) {
+        //     System.out.println("rpc连接 success");
+        // } else {
+        //     System.out.println("rpc连接 fail, rtn is: " + rtn);
+        //     return;
+        // }
+        // robot.Sleep(1000);
+//        testLasertrackWave(robot);
+//        TestSWDPolishing(robot);
+//        TestSUHNERPolishing(robot);
+//        TestFAIRINOPolishing(robot);
+//        FRpolishtest(robot);
+//        TestWeaveRotAngle(robot);
+
+//        TestAxleSucker(robot);
 //        TestWeldSetParam(robot);
         // TestWeldFeedback(robot);
 //        TestWeaveWithSwing(robot);
@@ -173,7 +180,7 @@ public class Main {
 //       TestCNDEStarte(robot);
 
         // 测试读取默认的状态值
-//        TestReadBasicStates(robot);
+       TestReadBasicStates(robot);
 
         // 测试参数异常
 //        TestCNDEParamError(robot);
@@ -14095,7 +14102,7 @@ public static void TestDataPackageUpgrade(Robot robot)
     int rtn = 0;
     robot.Sleep(200);
 
-    rtn = robot.DataPackageUpgrade("D://zUP/upgrade/FR3WMS/fr_user_data.tar.gz", true, "12345678");
+    rtn = robot.DataPackageUpgrade("D://zUP/fr_user_data.tar.gz", true, "12345678");
     System.out.println("robot DataPackageUpgrade rtn is " + rtn);
 
     int upgradeProgress = 0;
@@ -14482,43 +14489,360 @@ public static void TestWeldSetParam(Robot robot)
         System.out.println("WaitAxleSuckerState: " + rtn);
     }
 
-public static int TestGetRobotDHParam(Robot robot)
-{
-    int[] compenMode = new int[]{0};
-    robot.GetDHCompenMode(compenMode);
-    System.out.printf("GetDHCompenMode %d%n", compenMode[0]);
-    if (compenMode[0] == 0)
+    public static int TestGetRobotDHParam(Robot robot)
     {
-        Object[] dh = new Object[6];
-        int retval = 0;
-        retval = robot.GetDHCompensation(dh);
-        System.out.println("retval is: " + retval);
-        System.out.println("dh is: " + dh[0] + " " + dh[1] + " " + dh[2] + " "
-                + dh[3] + " " + dh[4] + " " + dh[5]);
-    }
-    else if (compenMode[0] == 1)
-    {
-        double[] d = new double[6];
-        double[] a = new double[6];
-        double[] alpha = new double[6];
-        double[] beta = new double[6];
-        double[] theta = new double[6];
-        robot.GetDHAllParam(d, a, alpha, beta, theta);
-        System.out.printf("GetDHAllParam d   %f %f %f %f %f %f%n",
-                d[0], d[1], d[2], d[3], d[4], d[5]);
-        System.out.printf("GetDHAllParam a   %f %f %f %f %f %f%n",
-                a[0], a[1], a[2], a[3], a[4], a[5]);
-        System.out.printf("GetDHAllParam alpha   %f %f %f %f %f %f%n",
-                alpha[0], alpha[1], alpha[2], alpha[3], alpha[4], alpha[5]);
-        System.out.printf("GetDHAllParam beta   %f %f %f %f %f %f%n",
-                beta[0], beta[1], beta[2], beta[3], beta[4], beta[5]);
-        System.out.printf("GetDHAllParam theta   %f %f %f %f %f %f%n",
-                theta[0], theta[1], theta[2], theta[3], theta[4], theta[5]);
+        int[] compenMode = new int[]{0};
+        robot.GetDHCompenMode(compenMode);
+        System.out.printf("GetDHCompenMode %d%n", compenMode[0]);
+        if (compenMode[0] == 0)
+        {
+            Object[] dh = new Object[6];
+            int retval = 0;
+            retval = robot.GetDHCompensation(dh);
+            System.out.println("retval is: " + retval);
+            System.out.println("dh is: " + dh[0] + " " + dh[1] + " " + dh[2] + " "
+                    + dh[3] + " " + dh[4] + " " + dh[5]);
+        }
+        else if (compenMode[0] == 1)
+        {
+            double[] d = new double[6];
+            double[] a = new double[6];
+            double[] alpha = new double[6];
+            double[] beta = new double[6];
+            double[] theta = new double[6];
+            robot.GetDHAllParam(d, a, alpha, beta, theta);
+            System.out.printf("GetDHAllParam d   %f %f %f %f %f %f%n",
+                    d[0], d[1], d[2], d[3], d[4], d[5]);
+            System.out.printf("GetDHAllParam a   %f %f %f %f %f %f%n",
+                    a[0], a[1], a[2], a[3], a[4], a[5]);
+            System.out.printf("GetDHAllParam alpha   %f %f %f %f %f %f%n",
+                    alpha[0], alpha[1], alpha[2], alpha[3], alpha[4], alpha[5]);
+            System.out.printf("GetDHAllParam beta   %f %f %f %f %f %f%n",
+                    beta[0], beta[1], beta[2], beta[3], beta[4], beta[5]);
+            System.out.printf("GetDHAllParam theta   %f %f %f %f %f %f%n",
+                    theta[0], theta[1], theta[2], theta[3], theta[4], theta[5]);
+        }
+
+        robot.Sleep(1000);
+        
+        return 0;
     }
 
-    robot.Sleep(1000);
-    
-    return 0;
-}
+    public static void testLasertrackWave(Robot robot)
+    {
+
+        JointPos startjointPos = new JointPos(-81.758, -109.846, 123.298, -102.831, -85.423, -99.983);
+        DescPose startdescPose = new DescPose(-184.906, 314.881, 49.158, 0.081, 5.064, 19.468);
+
+        JointPos j1 = new JointPos(-83.296, -109.024, 128.239, -108.472, -85.441, -101.526);
+        JointPos j2 = new JointPos(-66.522, -99.510, 121.805, -112.900, -85.421, -84.698);
+        DescPose desc_pos1 = new DescPose(-175.533, 313.407, 12.851, 0.081, 5.064, 19.468);
+        DescPose desc_pos2 = new DescPose(-286.763, 314.877, 12.771, 0.080, 5.064, 19.468);
+        DescPose offset_pos = new DescPose(0, 0, 0, 0, 0, 0);
+        ExaxisPos epos = new ExaxisPos(0, 0, 0, 0);
+        int tool = 1;
+        int user = 0;
+        float vel = 2.0f;
+        float acc = 100.0f;
+        float ovl = 100.0f;
+        float oacc = 100.0f;
+        float blendT = -1.0f;
+        float blendR = -1.0f;
+        byte flag = 0;
+        byte search = 0;
+        int blendMode = 0;
+        int velAccMode = 0;
+        robot.SetSpeed(20);
+
+        int rtn = robot.MoveJ(startjointPos, startdescPose, tool, user, vel, acc, ovl, epos, blendT, flag, offset_pos);
+        System.out.println("movej errcode:" + rtn);
+
+        rtn = robot.MoveJ(j1, desc_pos1, tool, user, vel, acc, ovl, epos, blendT, flag, offset_pos);
+        System.out.println("movej errcode:" + rtn);
+
+        rtn = robot.WeaveStart(0);
+        System.out.println("WeaveStart rtn is " + rtn);
+
+        robot.LaserTrackingTrackOnOff(1, 6);
+
+        rtn = robot.MoveL(j2, desc_pos2, tool, user, vel, acc, ovl, blendR, blendMode, epos, search, flag, offset_pos, oacc, velAccMode, 0, 10);
+        System.out.println("movel errcode:" + rtn);
+
+        robot.LaserTrackingTrackOnOff(0, 6);
+
+        rtn = robot.WeaveEnd(0);
+        System.out.println("WeaveEnd rtn is " + rtn);
+    }
+
+
+    /**
+     * 赛威德(101)打磨测试：开放协议 CtrlDev_SWDPOLISH.lua
+     * 覆盖除 SetPolishPosLimit、SetPolishVelLimit 外的全部打磨接口；值递增循环 5 次，每次间隔 1s，并打印 10 次状态
+     */
+    public static void TestSWDPolishing(Robot robot)
+    {
+        System.out.println("========== SWD(101) Polishing Test ==========");
+        System.out.println("SetPolishType(101) rtn=" + robot.SetPolishType(101));
+        int uploadRtn_SWD = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_SWDPOLISH.lua");
+        System.out.println("OpenLuaUpload(CtrlDev_SWDPOLISH.lua) rtn=" + uploadRtn_SWD);
+        int nameRtn_SWD = robot.SetCtrlOpenLUAName(1, "CtrlDev_SWDPOLISH.lua");
+        System.out.println("SetCtrlOpenLUAName(1,CtrlDev_SWDPOLISH.lua) rtn=" + nameRtn_SWD);
+        int unloadRtn_SWD = robot.UnloadCtrlOpenLUA(1);
+        System.out.println("UnloadCtrlOpenLUA(1) rtn=" + unloadRtn_SWD);
+        int loadRtn_SWD = robot.LoadCtrlOpenLUA(1);
+        System.out.println("LoadCtrlOpenLUA(1) rtn=" + loadRtn_SWD);
+        robot.Sleep(2000);
+        System.out.println("PolishingDeviceEnable(1) rtn=" + robot.PolishingDeviceEnable(1));
+        System.out.println("PolishingClearError rtn=" + robot.PolishingClearError());
+        System.out.println("PolishingTorqueSensorReset rtn=" + robot.PolishingTorqueSensorReset());
+
+        for (int i = 0; i < 10; i++)
+        {
+            int vel = 20 + i * 10;
+            int torque = 5 + i * 5;
+            int pos = 1 + i * 1;
+            int mode = i % 3;
+            int touchForce = 5 + i * 5;
+            int touchTime = 100 + i * 100;
+            int weight = 1000 + i * 1000;
+
+            System.out.println("---- SWD cycle " + (i + 1) + "/10 ----");
+            System.out.println("PolishingSetTargetVelocity(" + vel + ") rtn=" + robot.PolishingSetTargetVelocity(vel));
+            System.out.println("PolishingSetTargetTorque(" + torque + ") rtn=" + robot.PolishingSetTargetTorque(torque));
+            System.out.println("PolishingSetTargetPosition(" + pos + ") rtn=" + robot.PolishingSetTargetPosition(pos));
+            System.out.println("PolishingSetOperationMode(" + mode + ") rtn=" + robot.PolishingSetOperationMode(mode));
+            System.out.println("PolishingSetTargetTouchForce(" + touchForce + ") rtn=" + robot.PolishingSetTargetTouchForce(touchForce));
+            System.out.println("PolishingSetTargetTouchTime(" + touchTime + ") rtn=" + robot.PolishingSetTargetTouchTime(touchTime));
+            System.out.println("PolishingSetWorkPieceWeight(" + weight + ") rtn=" + robot.PolishingSetWorkPieceWeight(weight));
+            robot.Sleep(1000);
+            PrintPolishingState10(robot, "SWD");
+        }
+
+        System.out.println("PolishingDeviceEnable(0) rtn=" + robot.PolishingDeviceEnable(0));
+    }
+
+    /**
+     * 舒能(103)打磨测试：开放协议 CtrlDev_SUHNERPOLISH.lua
+     * 覆盖 SetPolishPosLimit、PolishingSetTargetTorque、PolishingSetWorkPieceWeight、GetPolishingState
+     */
+    public static void TestSUHNERPolishing(Robot robot)
+    {
+        System.out.println("========== SHUNER(103) Polishing Test ==========");
+        System.out.println("SetPolishType(103) rtn=" + robot.SetPolishType(103));
+        int uploadRtn_SHUNER = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_SUHNERPOLISH.lua");
+        System.out.println("OpenLuaUpload(CtrlDev_SHUNERPOLISH.lua) rtn=" + uploadRtn_SHUNER);
+        int nameRtn_SHUNER = robot.SetCtrlOpenLUAName(1, "CtrlDev_SUHNERPOLISH.lua");
+        System.out.println("SetCtrlOpenLUAName(1,CtrlDev_SHUNERPOLISH.lua) rtn=" + nameRtn_SHUNER);
+        int unloadRtn_SHUNER = robot.UnloadCtrlOpenLUA(1);
+        System.out.println("UnloadCtrlOpenLUA(1) rtn=" + unloadRtn_SHUNER);
+        int loadRtn_SHUNER = robot.LoadCtrlOpenLUA(1);
+        System.out.println("LoadCtrlOpenLUA(1) rtn=" + loadRtn_SHUNER);
+        robot.Sleep(2000);
+        for (int i = 0; i < 10; i++)
+        {
+            int minPos = -50 - i * 10;
+            int maxPos = 50 + i * 10;
+            int torque = 5 + i * 5;
+            int weight = 1000 + i * 1000;
+
+            System.out.println("---- SHUNER cycle " + (i + 1) + "/10 ----");
+            System.out.println("SetPolishPosLimit(" + minPos + "," + maxPos + ") rtn=" + robot.SetPolishPosLimit(minPos, maxPos));
+            System.out.println("PolishingSetTargetTorque(" + torque + ") rtn=" + robot.PolishingSetTargetTorque(torque));
+            System.out.println("PolishingSetWorkPieceWeight(" + weight + ") rtn=" + robot.PolishingSetWorkPieceWeight(weight));
+            robot.Sleep(1000);
+            PrintPolishingState10(robot, "SHUNER");
+        }
+    }
+
+    /**
+     * 法奥(104)打磨测试：开放协议 CtrlDev_FAIRINOPOLISH.lua
+     * 覆盖 PolishingDeviceEnable、PolishingClearError、PolishingSetOperationMode(0/1/2)、
+     * SetPolishVelLimit、SetPolishPosLimit、PolishingSetTargetTorque、PolishingSetWorkPieceWeight、GetPolishingState
+     */
+    public static void TestFAIRINOPolishing(Robot robot)
+    {
+        System.out.println("========== FAIRINO(104) Polishing Test ==========");
+        System.out.println("SetPolishType(104) rtn=" + robot.SetPolishType(104));
+        int uploadRtn_FAIRINO = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_FAIRINOPOLISH.lua");
+        System.out.println("OpenLuaUpload(CtrlDev_FAIRINOPOLISH.lua) rtn=" + uploadRtn_FAIRINO);
+        int nameRtn_FAIRINO = robot.SetCtrlOpenLUAName(1, "CtrlDev_FAIRINOPOLISH.lua");
+        System.out.println("SetCtrlOpenLUAName(1,CtrlDev_FAIRINOPOLISH.lua) rtn=" + nameRtn_FAIRINO);
+        int unloadRtn_FAIRINO = robot.UnloadCtrlOpenLUA(1);
+        System.out.println("UnloadCtrlOpenLUA(1) rtn=" + unloadRtn_FAIRINO);
+        int loadRtn_FAIRINO = robot.LoadCtrlOpenLUA(1);
+        System.out.println("LoadCtrlOpenLUA(1) rtn=" + loadRtn_FAIRINO);
+        robot.Sleep(2000);
+        System.out.println("PolishingDeviceEnable(1) rtn=" + robot.PolishingDeviceEnable(1));
+        System.out.println("PolishingClearError rtn=" + robot.PolishingClearError());
+
+        for (int i = 0; i < 5; i++)
+        {
+            int mode = i % 3;
+            int velLmt = 50 + i * 10;
+            int minPos = i * 10;
+            int maxPos = i * 1000;
+            int torque = 5 + i * 5;
+            int weight = 1000 + i * 1000;
+
+            System.out.println("---- FAIRINO cycle " + (i + 1) + "/5 ----");
+            System.out.println("PolishingSetOperationMode(" + mode + ") rtn=" + robot.PolishingSetOperationMode(mode));
+            System.out.println("SetPolishVelLimit(" + velLmt + ") rtn=" + robot.SetPolishVelLimit(velLmt));
+            System.out.println("SetPolishPosLimit(" + minPos + "," + maxPos + ") rtn=" + robot.SetPolishPosLimit(minPos, maxPos));
+            System.out.println("PolishingSetTargetTorque(" + torque + ") rtn=" + robot.PolishingSetTargetTorque(torque));
+            System.out.println("PolishingSetWorkPieceWeight(" + weight + ") rtn=" + robot.PolishingSetWorkPieceWeight(weight));
+            robot.Sleep(1000);
+            PrintPolishingState10(robot, "FAIRINO");
+        }
+
+        System.out.println("PolishingDeviceEnable(0) rtn=" + robot.PolishingDeviceEnable(0));
+    }
+
+    /**
+     * 连续打印 10 次打磨状态（每次间隔 100ms）
+     */
+    private static void PrintPolishingState10(Robot robot, String tag)
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            int[] polishType = {0};
+            int[] errorCode = {0};
+            int[] actualTorque = {0};
+            double[] actualPos = {0};
+            int rtn = robot.GetPolishingState(polishType, errorCode, actualTorque, actualPos);
+            System.out.println("[" + tag + "] GetPolishingState[" + (i + 1) + "] rtn=" + rtn
+                    + " type=" + polishType[0] + " err=" + errorCode[0]
+                    + " torque=" + actualTorque[0] + " pos=" + actualPos[0]);
+            robot.Sleep(100);
+        }
+    }
+
+    /**
+     * FR 打磨联动测试（基于现场 Lua）：模式2 + 使能 + 清错 + 工件质量2000 +
+     * 位置限制0~30000 + 速度限制500，MoveJ 到起始点后在两点间往复，
+     * 往复过程中切换目标接触力 50/100（原 Lua 为无限循环，本用例限定 5 次）。
+     */
+    public static void FRpolishtest(Robot robot)
+    {
+        System.out.println("========== FR Polish Test (Fairino 104) ==========");
+        System.out.println("SetPolishType(104) rtn=" + robot.SetPolishType(104));
+        int uploadRtn_FR = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_FAIRINOPOLISH.lua");
+        System.out.println("OpenLuaUpload(CtrlDev_FAIRINOPOLISH.lua) rtn=" + uploadRtn_FR);
+        int nameRtn_FR = robot.SetCtrlOpenLUAName(1, "CtrlDev_FAIRINOPOLISH.lua");
+        System.out.println("SetCtrlOpenLUAName(1,CtrlDev_FAIRINOPOLISH.lua) rtn=" + nameRtn_FR);
+        int unloadRtn_FR = robot.UnloadCtrlOpenLUA(1);
+        System.out.println("UnloadCtrlOpenLUA(1) rtn=" + unloadRtn_FR);
+        int loadRtn_FR = robot.LoadCtrlOpenLUA(1);
+        System.out.println("LoadCtrlOpenLUA(1) rtn=" + loadRtn_FR);
+
+        robot.Sleep(2000);
+
+        System.out.println("PolishingSetOperationMode(2) rtn=" + robot.PolishingSetOperationMode(2));
+        System.out.println("PolishingDeviceEnable(1) rtn=" + robot.PolishingDeviceEnable(1));
+        System.out.println("PolishingClearError rtn=" + robot.PolishingClearError());
+        System.out.println("PolishingSetWorkPieceWeight(2000) rtn=" + robot.PolishingSetWorkPieceWeight(2000));
+        System.out.println("SetPolishPosLimit(0,30000) rtn=" + robot.SetPolishPosLimit(0, 30000));
+        System.out.println("SetPolishVelLimit(500) rtn=" + robot.SetPolishVelLimit(500));
+
+        ExaxisPos exaxisPos = new ExaxisPos(0, 0, 0, 0);
+        DescPose offdese = new DescPose(0, 0, 0, 0, 0, 0);
+
+        JointPos startJoint = new JointPos(-148.746, -86.272, -108.480, -68.658, 89.742, 102.035);
+        DescPose startDesc = new DescPose(-467.351, -130.931, 387.750, 178.872, 6.499, 19.140);
+        System.out.println("MoveJ(start) rtn=" + robot.MoveJ(startJoint, startDesc, 0, 0, 100, 100, 100, exaxisPos, -1, 0, offdese));
+        robot.Sleep(1000);
+
+        JointPos jointA = new JointPos(-146.636, -97.830, -111.163, -55.043, 89.964, 102.031);
+        DescPose descA = new DescPose(-502.134, -174.794, 292.532, 178.788, 5.840, 21.269);
+        JointPos jointB = new JointPos(-172.690, -94.246, -114.619, -57.090, 90.254, 75.999);
+        DescPose descB = new DescPose(-499.011, 66.706, 292.403, -179.266, 3.986, 21.345);
+
+        final int cycleCount = 1000;          // 运行次数，按测试时长需要调整
+        final int[] finishedCycles = {0};
+
+        // 运动放在后台线程执行，主线程同步打印状态反馈
+        Thread motion = new Thread(() ->
+        {
+            for (int i = 0; i < cycleCount; i++)
+            {
+                System.out.println("---- FR cycle " + (i + 1) + "/" + cycleCount + " ----");
+
+                System.out.println("PolishingSetTargetTorque(50) rtn=" + robot.PolishingSetTargetTorque(50));
+                System.out.println("MoveL(A) rtn=" + robot.MoveL(jointA, descA, 0, 0, 100, 100, 100, -1, -1, exaxisPos, 0, 0, offdese, 100, 0, 0, 10));
+
+                System.out.println("PolishingSetTargetTorque(100) rtn=" + robot.PolishingSetTargetTorque(100));
+                System.out.println("MoveL(B) rtn=" + robot.MoveL(jointB, descB, 0, 0, 100, 100, 100, -1, -1, exaxisPos, 0, 0, offdese, 100, 0, 0, 10));
+
+                finishedCycles[0] = i + 1;
+            }
+        });
+        motion.setDaemon(true);
+        motion.start();
+
+        int[] pType = {0};
+        int[] pErr = {0};
+        int[] pTorque = {0};
+        double[] pPos = {0.0};
+
+        // 主线程每 500ms 同步调用一次 GetPolishingState 并打印，直到运动循环结束
+        while (motion.isAlive())
+        {
+            int stRtn = robot.GetPolishingState(pType, pErr, pTorque, pPos);
+            System.out.println("[state] cycle=" + finishedCycles[0] + "/" + cycleCount
+                    + " rtn=" + stRtn + " type=" + pType[0] + " err=" + pErr[0]
+                    + " torque=" + pTorque[0] + " pos=" + String.format("%.3f", pPos[0]));
+            robot.Sleep(500);
+        }
+        try {
+            motion.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        System.out.println("FRpolishtest finished: cycles=" + finishedCycles[0] + "/" + cycleCount);
+
+        System.out.println("PolishingDeviceEnable(0) rtn=" + robot.PolishingDeviceEnable(0));
+    }
+
+    public static int TestWeaveRotAngle(Robot robot)
+    {
+        robot.WeaveSetPara(0, 0, 1.000000, 0, 5.000000, 0.000000, 0.000000, 0, 0, 0, 0, 0, 0.000000, 0.000000, 0.000000, 0.000000);
+        robot.WeaveSetPara(1, 0, 1.000000, 0, 5.000000, 0.000000, 0.000000, 0, 0, 0, 0, 0, 30.000000, 30.000000, 0.000000, 0.000000);
+
+        JointPos j1 = new JointPos(-90.290, -102.484, 112.203, -99.719, -90.000, -0.290);
+        JointPos j2 = new JointPos(-79.122, -84.761, 95.701, -100.939, -90.000, 10.878);
+        JointPos j3 = new JointPos(-101.771, -90.013, 101.215, -101.202, -90.000, -11.771);
+        DescPose desc_pos1 = new DescPose(-100.002, 400.001, 300.004, -180.000, 0.000, 0.000);
+        DescPose desc_pos2 = new DescPose(-199.977, 499.972, 299.998, 179.999, 0.000, 0.000);
+        DescPose desc_pos3 = new DescPose(-0.026, 499.977, 300.000, -180.000, 0.000, -0.000);
+        DescPose offset_pos = new DescPose(0, 0, 0, 0, 0, 0);
+        ExaxisPos epos = new ExaxisPos(0, 0, 0, 0);
+        int tool = 1;
+        int user = 0;
+        float vel = 100.0f;
+        float acc = 100.0f;
+        float ovl = 20.0f;
+        float oacc = 100.0f;
+        float blendT = -1.0f;
+        float blendR = -1.0f;
+        byte flag = 0;
+        byte search = 0;
+        int blendMode = 0;
+        int velAccMode = 0;
+        robot.SetSpeed(10);
+        int rtn = robot.MoveJ(j1, desc_pos1, tool, user, vel, acc, ovl, epos, blendT, flag, offset_pos);
+        robot.WeaveStart(0);
+        rtn = robot.MoveC(j2, desc_pos2, tool, user, vel, acc, epos, flag, offset_pos, j3, desc_pos3, tool, user, vel, acc, epos, flag, offset_pos, ovl, blendR, oacc, velAccMode);
+        robot.WeaveEnd(0);
+
+        rtn = robot.MoveJ(j1, desc_pos1, tool, user, vel, acc, ovl, epos, blendT, flag, offset_pos);
+        robot.WeaveStart(1);
+        rtn = robot.MoveC(j2, desc_pos2, tool, user, vel, acc, epos, flag, offset_pos, j3, desc_pos3, tool, user, vel, acc, epos, flag, offset_pos, ovl, blendR, oacc, velAccMode);
+        robot.WeaveEnd(1);
+
+        robot.Sleep(100);
+        
+        return 0;
+    }
+
 
 }

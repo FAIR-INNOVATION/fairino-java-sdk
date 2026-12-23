@@ -231,14 +231,16 @@ public class FRCNDEClient {
     }
 
     /**
-     * 获取当前状态数据包
-     * @return 状态数据结构体 (ROBOT_STATE_PKG)，如果连接断开则返回null
+     * 获取当前状态数据包（返回深拷贝快照，与解析线程共用 statePkg 锁）
+     * @return 状态数据结构体 (ROBOT_STATE_PKG) 的完整快照
      */
     public ROBOT_STATE_PKG GetStatePkg() {
         // if (!isConnected) {
         //     return null;
         // }
-        return statePkg;
+        synchronized (statePkg) {
+            return statePkg.copy();
+        }
     }
 
     /**
